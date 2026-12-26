@@ -563,7 +563,7 @@ void *_generic_speak(void *nothing)
 				/* Cut it into two strings */
 				p = strstr(e_string, "$DATA");
 				if (p == NULL)
-					exit(1);
+					_exit(1);
 				*p = 0;
 				execute_synth_str1 = g_strdup(e_string);
 				execute_synth_str2 =
@@ -673,12 +673,12 @@ void _generic_child(TModuleDoublePipe dpipe, const size_t maxlen)
 				pid_t pid = fork();
 				if (pid == -1) {
 					DBG("Could not fork\n");
-					exit(EXIT_FAILURE);
+					_exit(EXIT_FAILURE);
 				} else if (pid == 0) {
 					// child, execute command
 					ret = execl(GENERIC_SHELL, GENERIC_SHELL_NAME, "-c", command, (char *) NULL);
 					DBG("Cannot execute %s (ret=%d error=%d) %s", GENERIC_SHELL, ret, errno, strerror(errno));
-					exit(EXIT_FAILURE);
+					_exit(EXIT_FAILURE);
 				} else {
 					int status;
 					// parent, wait for child
@@ -686,13 +686,13 @@ void _generic_child(TModuleDoublePipe dpipe, const size_t maxlen)
 					if (ret < 0) {
 						// Not supposed to happen
 						DBG("waitpid failed (ret=%d error=%d) %s", ret, errno, strerror(errno));
-						exit(EXIT_FAILURE);
+						_exit(EXIT_FAILURE);
 					}
 					DBG("subchild terminated -: exit?:%d status:%d signal?:%d signal number:%d.\n", WIFEXITED(status), WEXITSTATUS(status), WIFSIGNALED(status), WTERMSIG(status));
 					if (!WIFEXITED(status) || WEXITSTATUS(status))
 					{
 						DBG("We failed to speak, kill ourself to avoid no speech");
-						exit(EXIT_FAILURE);
+						_exit(EXIT_FAILURE);
 					}
 				}
 			}
@@ -714,7 +714,7 @@ static void generic_child_close(TModuleDoublePipe dpipe)
 	DBG("child: Pipe closed, exiting, closing pipes..\n");
 	module_child_dp_close(dpipe);
 	DBG("Child ended...\n");
-	exit(0);
+	_exit(0);
 }
 
 void generic_set_pitch(int pitch)
